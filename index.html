@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1"
+    />
+    <title>NeuraCall - Asistente Administrativo Contable por WhatsApp</title>
+
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+
+    <!-- Open Graph / Twitter -->
+    <meta
+      property="og:title"
+      content="NeuraCall – Asistente Administrativo y Contable Inteligente"
+    />
+    <meta
+      property="og:description"
+      content="Automatiza tu gestión: OCR de comprobantes, carga a Sheets/Drive, integración con el estudio contable y flujo de caja por WhatsApp."
+    />
+    <meta property="og:image" content="og.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NeuraCall – Asistente Inteligente" />
+    <meta
+      name="twitter:description"
+      content="Automatiza tu gestión administrativa y contable."
+    />
+    <meta name="twitter:image" content="og.png" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "primary-blue": "#1e40af",
+              "light-blue": "#eff6ff",
+              "accent-yellow": "#fde047",
+              "dark-gray": "#1f2937",
+            },
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Lucide icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+
+    <style>
+      html,
+      body {
+        scroll-behavior: smooth;
+      }
+      .hero-bg {
+        background: linear-gradient(180deg, #1e40af 0%, #173289 100%);
+      }
+      .feature-card {
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+      }
+      .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 15px rgba(30, 64, 175, 0.2);
+      }
+      .feature-icon-wrapper {
+        background-color: #fde047;
+        color: #1e40af;
+        box-shadow: 0 4px 10px rgba(253, 224, 71, 0.5);
+      }
+      .tap {
+        padding: 0.875rem 1rem;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      /* Navbar styles */
+      .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        z-index: 40;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      .navbar.hidden-navbar {
+        transform: translateY(-100%);
+      }
+
+      .nav-link {
+        position: relative;
+        transition: color 0.3s ease;
+      }
+
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: #1e40af;
+        transition: width 0.3s ease;
+      }
+
+      .nav-link:hover::after,
+      .nav-link.active::after {
+        width: 100%;
+      }
+
+      .mobile-menu {
+        display: none;
+        position: absolute;
+        top: full;
+        left: 0;
+        right: 0;
+        background: white;
+        flex-direction: column;
+        padding: 1rem;
+        gap: 0.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .mobile-menu.active {
+        display: flex;
+      }
+
+      .mobile-menu a {
+        padding: 0.75rem 1rem;
+        color: #1f2937;
+        text-decoration: none;
+        border-radius: 0.5rem;
+        transition: background-color 0.3s ease;
+      }
+
+      .mobile-menu a:hover {
+        background-color: #eff6ff;
+        color: #1e40af;
+      }
+
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+        .print\:block {
+          display: block !important;
+        }
+        .screen\:hidden {
+          display: none !important;
+        }
+        body {
+          color: #111827;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-white font-sans text-dark-gray">
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center py-4">
+          <!-- Logo -->
+          <div class="flex items-center gap-2">
+            <img
+              src="neuracall-logo.png"
+              alt="NeuraCall logo"
+              class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white"
+            />
+            <span class="font-bold text-lg text-primary-blue hidden sm:inline">
+              NeuraCall
+            </span>
+          </div>
+
+          <!-- Desktop Menu -->
+          <div class="hidden md:flex gap-8">
+            <a href="#inicio" class="nav-link text-dark-gray font-medium active"
+              >Inicio</a
+            >
+            <a
+              href="#funcionalidades"
+              class="nav-link text-dark-gray font-medium"
+              >Funcionalidades</a
+            >
+            <a href="#ventajas" class="nav-link text-dark-gray font-medium"
+              >Ventajas</a
+            >
+            <a href="#flujo" class="nav-link text-dark-gray font-medium"
+              >Flujo</a
+            >
+            <a href="#faq" class="nav-link text-dark-gray font-medium">FAQ</a>
+          </div>
+
+          <!-- CTA Desktop -->
+          <a
+            href="https://wa.me/542942553671?text=Hola%20NeuraCall!%20Me%20gustaría%20saber%20más%20sobre%20sus%20servicios."
+            target="_blank"
+            class="hidden md:flex tap bg-accent-yellow text-primary-blue font-bold text-sm hover:bg-yellow-300 transition"
+          >
+            Contactanos <i data-lucide="phone" class="w-4 h-4"></i>
+          </a>
+
+          <!-- Mobile Menu Button -->
+          <button
+            id="mobileMenuBtn"
+            class="md:hidden p-2 rounded-lg hover:bg-light-blue transition"
+          >
+            <i data-lucide="menu" class="w-6 h-6 text-primary-blue"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="mobile-menu md:hidden">
+          <a href="#inicio" class="mobile-menu-link">Inicio</a>
+          <a href="#funcionalidades" class="mobile-menu-link"
+            >Funcionalidades</a
+          >
+          <a href="#ventajas" class="mobile-menu-link">Ventajas</a>
+          <a href="#flujo" class="mobile-menu-link">Flujo</a>
+          <a href="#faq" class="mobile-menu-link">FAQ</a>
+          <a
+            href="https://wa.me/542942553671?text=Hola%20NeuraCall!%20Me%20gustaría%20saber%20más%20sobre%20sus%20servicios."
+            target="_blank"
+            class="tap bg-accent-yellow text-primary-blue font-bold text-sm hover:bg-yellow-300 transition mt-2 justify-center"
+          >
+            Contactanos <i data-lucide="phone" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Header (Hero) -->
+    <header id="inicio" class="hero-bg text-white px-4 pt-32 pb-16 sm:px-6">
+      <div class="max-w-4xl mx-auto text-center">
+        <!-- LOGO agregado y responsivo -->
+        <img
+          src="neuracall-logo.png"
+          alt="NeuraCall logo"
+          class="mx-auto mb-4 w-20 h-20 sm:w-24 sm:h-24 rounded-full shadow-lg bg-white"
+          style="
+            filter: drop-shadow(0 0 10px rgba(30, 64, 175, 0.35));
+            object-fit: cover;
+          "
+        />
+
+        <h2 class="text-3xl font-extrabold tracking-wide mb-4 opacity-90">
+          NeuraCall
+        </h2>
+        <h1 class="text-3xl sm:text-5xl font-extrabold mb-3 leading-tight">
+          Automatiza tu gestión Administrativa y Contable
+        </h1>
+        <p class="text-xl sm:text-2xl opacity-95 mb-8 font-light">
+          Tu asistente inteligente que trabaja
+          <strong class="font-extrabold">100% digital</strong> para que dejes de
+          teclear.
+        </p>
+
+        <!-- CTA principal -->
+        <a
+          href="https://wa.me/542942553671?text=Hola%20NeuraCall!%20Quiero%20más%20información%20sobre%20sus%20servicios."
+          target="_blank"
+          class="tap bg-accent-yellow text-primary-blue font-bold text-lg shadow-xl hover:bg-yellow-300 transition transform hover:scale-105"
+        >
+          Quiero mas información <i data-lucide="zap" class="w-5 h-5"></i>
+        </a>
+      </div>
+    </header>
+
+    <!-- Intro -->
+    <section class="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+      <div class="text-center">
+        <span
+          class="text-xs font-semibold uppercase text-primary-blue bg-light-blue py-1 px-3 rounded-full tracking-wider"
+        >
+          LA SOLUCIÓN A TUS PAPELES
+        </span>
+        <h2 class="mt-4 text-3xl font-bold text-dark-gray">
+          Libérate de la carga operativa manual
+        </h2>
+        <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
+          NeuraCall conversa, entiende y ejecuta acciones administrativas reales
+          en tiempo real. Elimina la fricción en la carga de datos,
+          <strong class="font-extrabold"
+            >permitiéndote enfocarte 100% en el crecimiento de tu
+            negocio.</strong
+          >
+        </p>
+      </div>
+    </section>
+
+    <!-- Funcionalidades -->
+    <section
+      id="funcionalidades"
+      class="bg-light-blue py-16 px-4 sm:px-6 lg:px-8"
+    >
+      <div class="max-w-4xl mx-auto">
+        <h2 class="text-3xl font-bold text-dark-gray mb-10 text-center">
+          ¿Qué automatiza NeuraCall por vos?
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white p-6 rounded-xl feature-card">
+            <div class="feature-icon-wrapper p-3 rounded-xl inline-flex mb-4">
+              <i data-lucide="message-square-text" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-dark-gray mb-3">
+              Atención al cliente y ventas 24/7
+            </h3>
+            <ul class="space-y-2 text-sm text-gray-700">
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="check-circle"
+                  class="w-4 h-4 text-primary-blue mt-1 min-w-[1rem]"
+                ></i>
+                Responde sobre precios, stock y presentaciones sin intervención
+                humana.
+              </li>
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="check-circle"
+                  class="w-4 h-4 text-primary-blue mt-1 min-w-[1rem]"
+                ></i>
+                Informa el estado y seguimiento de pedidos en tiempo real.
+              </li>
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="check-circle"
+                  class="w-4 h-4 text-primary-blue mt-1 min-w-[1rem]"
+                ></i>
+                Automatiza consultas sobre políticas de pago y entrega.
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl feature-card">
+            <div class="feature-icon-wrapper p-3 rounded-xl inline-flex mb-4">
+              <i data-lucide="receipt" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-dark-gray mb-3">
+              Carga y clasificación automática de comprobantes
+            </h3>
+            <ul class="space-y-2 text-sm text-gray-700">
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="check-circle"
+                  class="w-4 h-4 text-primary-blue mt-1 min-w-[1rem]"
+                ></i>
+                <strong class="font-semibold">OCR Inteligente:</strong> Extrae
+                monto, proveedor, fecha y tipo de documento.
+              </li>
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="check-circle"
+                  class="w-4 h-4 text-primary-blue mt-1 min-w-[1rem]"
+                ></i>
+                Carga automática a Sheets/Excel/Drive y clasifica por rubro.
+              </li>
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="check-circle"
+                  class="w-4 h-4 text-primary-blue mt-1 min-w-[1rem]"
+                ></i>
+                Soporte para Factura A/B/C, ticket y comprobantes electrónicos.
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl feature-card">
+            <div class="feature-icon-wrapper p-3 rounded-xl inline-flex mb-4">
+              <i data-lucide="notebook-pen" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-dark-gray mb-3">
+              Conexión perfecta con tu contador
+            </h3>
+            <ul class="space-y-2 text-sm text-gray-700">
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="check-circle"
+                  class="w-4 h-4 text-primary-blue mt-1 min-w-[1rem]"
+                ></i>
+                Guarda archivos ordenados por proveedor/mes para consulta
+                instantánea.
+              </li>
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="check-circle"
+                  class="w-4 h-4 text-primary-blue mt-1 min-w-[1rem]"
+                ></i>
+                Carga directa al sistema del estudio contable vía integración.
+              </li>
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="check-circle"
+                  class="w-4 h-4 text-primary-blue mt-1 min-w-[1rem]"
+                ></i>
+                Acelera balances, IVA y sueldos.
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl feature-card">
+            <div class="feature-icon-wrapper p-3 rounded-xl inline-flex mb-4">
+              <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-dark-gray mb-3">
+              Digitalización y Gestiones de RR.HH.
+            </h3>
+            <ul class="space-y-2 text-sm text-gray-700">
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="check-circle"
+                  class="w-4 h-4 text-primary-blue mt-1 min-w-[1rem]"
+                ></i>
+                Facilita solicitud de altas y bajas de personal.
+              </li>
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="check-circle"
+                  class="w-4 h-4 text-primary-blue mt-1 min-w-[1rem]"
+                ></i>
+                Conserva recibos y documentación digital segura.
+              </li>
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="check-circle"
+                  class="w-4 h-4 text-primary-blue mt-1 min-w-[1rem]"
+                ></i>
+                Mantiene listas y categorías al día.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ventajas -->
+    <section id="ventajas" class="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-10">
+        El valor de trabajar con NeuraCall
+      </h2>
+      <div
+        class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 text-center"
+      >
+        <div
+          class="p-3 flex flex-col items-center bg-gray-50 rounded-lg border border-gray-200"
+        >
+          <i data-lucide="clock" class="w-8 h-8 text-primary-blue mb-2"></i>
+          <p class="text-sm font-bold text-dark-gray">Ahorro de tiempo</p>
+          <p class="text-xs text-gray-500">Libera horas administrativas.</p>
+        </div>
+        <div
+          class="p-3 flex flex-col items-center bg-gray-50 rounded-lg border border-gray-200"
+        >
+          <i
+            data-lucide="shield-check"
+            class="w-8 h-8 text-primary-blue mb-2"
+          ></i>
+          <p class="text-sm font-bold text-dark-gray">Precisión total</p>
+          <p class="text-xs text-gray-500">Minimiza errores de tipeo.</p>
+        </div>
+        <div
+          class="p-3 flex flex-col items-center bg-gray-50 rounded-lg border border-gray-200"
+        >
+          <i data-lucide="search" class="w-8 h-8 text-primary-blue mb-2"></i>
+          <p class="text-sm font-bold text-dark-gray">Auditorías simples</p>
+          <p class="text-xs text-gray-500">Documentación lista para AFIP.</p>
+        </div>
+        <div
+          class="p-3 flex flex-col items-center bg-gray-50 rounded-lg border border-gray-200"
+        >
+          <i
+            data-lucide="message-circle-code"
+            class="w-8 h-8 text-primary-blue mb-2"
+          ></i>
+          <p class="text-sm font-bold text-dark-gray">100% Digital</p>
+          <p class="text-xs text-gray-500">Máxima flexibilidad móvil.</p>
+        </div>
+        <div
+          class="p-3 flex flex-col items-center bg-gray-50 rounded-lg border border-gray-200"
+        >
+          <i data-lucide="handshake" class="w-8 h-8 text-primary-blue mb-2"></i>
+          <p class="text-sm font-bold text-dark-gray">Mejor relación</p>
+          <p class="text-xs text-gray-500">Flujo con el contador.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flujo -->
+    <section id="flujo" class="bg-gray-100 py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="text-3xl font-bold text-center">
+          Flujo Simple: Procesá un comprobante en 4 pasos
+        </h2>
+        <p class="text-center text-gray-600 text-lg mt-3 mb-10">
+          Así de fácil es digitalizar tu gestión y flujo de caja.
+        </p>
+
+        <div class="space-y-5">
+          <div
+            class="bg-white rounded-xl p-5 shadow-lg flex flex-col sm:flex-row items-center gap-4"
+          >
+            <span
+              class="text-lg font-extrabold bg-accent-yellow text-dark-gray rounded-full w-10 h-10 inline-flex items-center justify-center flex-shrink-0 border-2 border-primary-blue"
+              >1</span
+            >
+            <div class="flex-1 text-center sm:text-left">
+              <p class="font-semibold text-lg">Envío rápido</p>
+              <p class="text-sm text-gray-600">
+                El usuario envía la foto o PDF de la factura
+                <strong class="font-semibold"
+                  >directamente al chat de NeuraCall</strong
+                >.
+              </p>
+            </div>
+          </div>
+          <div
+            class="bg-white rounded-xl p-5 shadow-lg flex flex-col sm:flex-row items-center gap-4"
+          >
+            <span
+              class="text-lg font-extrabold bg-accent-yellow text-dark-gray rounded-full w-10 h-10 inline-flex items-center justify-center flex-shrink-0 border-2 border-primary-blue"
+              >2</span
+            >
+            <div class="flex-1 text-center sm:text-left">
+              <p class="font-semibold text-lg">Lectura inteligente</p>
+              <p class="text-sm text-gray-600">
+                NeuraCall aplica
+                <strong class="font-semibold"
+                  >OCR y clasificación automática</strong
+                >
+                de la información.
+              </p>
+            </div>
+          </div>
+          <div
+            class="bg-white rounded-xl p-5 shadow-lg flex flex-col sm:flex-row items-center gap-4"
+          >
+            <span
+              class="text-lg font-extrabold bg-accent-yellow text-dark-gray rounded-full w-10 h-10 inline-flex items-center justify-center flex-shrink-0 border-2 border-primary-blue"
+              >3</span
+            >
+            <div class="flex-1 text-center sm:text-left">
+              <p class="font-semibold text-lg">
+                Carga y almacenamiento Centralizado
+              </p>
+              <p class="text-sm text-gray-600">
+                Datos a Sheets/Excel, imagen a Drive y al
+                <strong class="font-semibold"
+                  >sistema contable del estudio</strong
+                >.
+              </p>
+            </div>
+          </div>
+          <div
+            class="bg-white rounded-xl p-5 shadow-lg flex flex-col sm:flex-row items-center gap-4"
+          >
+            <span
+              class="text-lg font-extrabold bg-accent-yellow text-dark-gray rounded-full w-10 h-10 inline-flex items-center justify-center flex-shrink-0 border-2 border-primary-blue"
+              >4</span
+            >
+            <div class="flex-1 text-center sm:text-left">
+              <p class="font-semibold text-lg">Flujo de caja Actualizado</p>
+              <p class="text-sm text-gray-600">
+                El gasto o ingreso impacta
+                <strong class="font-semibold">automáticamente</strong> en el
+                resumen de caja.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-10">Preguntas Frecuentes</h2>
+      <div
+        class="divide-y divide-gray-200 rounded-xl border border-gray-200 overflow-hidden"
+      >
+        <details class="group p-5">
+          <summary class="flex justify-between items-center cursor-pointer">
+            <span
+              class="text-lg font-semibold text-dark-gray group-open:text-primary-blue"
+              >¿Reemplaza al estudio contable?</span
+            >
+            <i
+              data-lucide="plus"
+              class="w-6 h-6 text-primary-blue group-open:hidden"
+            ></i>
+            <i
+              data-lucide="minus"
+              class="w-6 h-6 text-primary-blue hidden group-open:inline"
+            ></i>
+          </summary>
+          <p class="mt-3 text-sm text-gray-700 leading-relaxed">
+            No. NeuraCall es una herramienta de
+            <strong class="font-semibold">automatización y organización</strong
+            >. Digitaliza y sistematiza la información en tiempo real,
+            facilitando el trabajo del estudio contable.
+          </p>
+        </details>
+        <details class="group p-5">
+          <summary class="flex justify-between items-center cursor-pointer">
+            <span
+              class="text-lg font-semibold text-dark-gray group-open:text-primary-blue"
+              >¿Necesita entrenamiento o configuración previa?</span
+            >
+            <i
+              data-lucide="plus"
+              class="w-6 h-6 text-primary-blue group-open:hidden"
+            ></i>
+            <i
+              data-lucide="minus"
+              class="w-6 h-6 text-primary-blue hidden group-open:inline"
+            ></i>
+          </summary>
+          <p class="mt-3 text-sm text-gray-700 leading-relaxed">
+            Solo se
+            <strong class="font-semibold">configura una única vez</strong> según
+            tu rubro y sistema. Luego funciona de forma
+            <strong class="font-semibold">autónoma</strong>.
+            <strong class="font-semibold"
+              >El servicio se brinda con soporte mensual</strong
+            >
+            para asegurar adaptación y actualizaciones.
+          </p>
+        </details>
+        <details class="group p-5">
+          <summary class="flex justify-between items-center cursor-pointer">
+            <span
+              class="text-lg font-semibold text-dark-gray group-open:text-primary-blue"
+              >¿Se integra con otros sistemas además de WhatsApp?</span
+            >
+            <i
+              data-lucide="plus"
+              class="w-6 h-6 text-primary-blue group-open:hidden"
+            ></i>
+            <i
+              data-lucide="minus"
+              class="w-6 h-6 text-primary-blue hidden group-open:inline"
+            ></i>
+          </summary>
+          <p class="mt-3 text-sm text-gray-700 leading-relaxed">
+            Sí, mediante una <strong class="font-semibold">API segura</strong>.
+            La solución es modular y se integra a ERPs, sistemas de gestión o
+            bases internas.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="hero-bg text-white py-16 px-4 sm:px-6 lg:px-8 mt-10">
+      <div class="max-w-4xl mx-auto text-center">
+        <h2 class="text-3xl font-bold mb-3">
+          ¡Es hora de tomar el control de tu administración!
+        </h2>
+        <p class="text-lg opacity-90 mb-8 max-w-2xl mx-auto">
+          Instalación completa, configuración inicial, capacitación y soporte
+          mensual. <strong class="font-extrabold">Automatiza hoy mismo.</strong>
+        </p>
+        <a
+          href="https://wa.me/542942553671?text=Hola%20NeuraCall!%20Quiero%20conocer%20más%20sobre%20tu%20solución."
+          target="_blank"
+          class="tap bg-accent-yellow text-primary-blue font-extrabold text-xl py-4 px-8 rounded-full shadow-2xl hover:bg-yellow-300 transition transform hover:scale-105"
+        >
+          Contactanos
+          <i data-lucide="arrow-right" class="w-6 h-6"></i>
+        </a>
+        <p class="mt-10 text-xs opacity-70">
+          NeuraCall - Asistente Inteligente.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Floating WhatsApp CTA (visible en cel) -->
+    <a
+      id="ctaWapp"
+      href="https://wa.me/542942553671?text=Hola%20NeuraCall!%20Me%20gustaría%20saber%20más%20sobre%20sus%20servicios."
+      target="_blank"
+      class="fixed bottom-5 right-5 z-50 sm:hidden bg-green-500 text-white rounded-full shadow-xl px-4 py-3 flex items-center gap-2 transition transform hover:scale-110"
+    >
+      <i data-lucide="share-2" class="w-5 h-5"></i>
+      <span class="font-semibold text-sm">Contactanos</span>
+    </a>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Lucide
+        setTimeout(() => {
+          if (window.lucide && window.lucide.createIcons)
+            window.lucide.createIcons();
+        }, 0);
+
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+        const mobileMenu = document.getElementById("mobileMenu");
+
+        mobileMenuBtn.addEventListener("click", () => {
+          mobileMenu.classList.toggle("active");
+        });
+
+        // Close menu when a link is clicked
+        const mobileMenuLinks = document.querySelectorAll(".mobile-menu-link");
+        mobileMenuLinks.forEach((link) => {
+          link.addEventListener("click", () => {
+            mobileMenu.classList.remove("active");
+          });
+        });
+
+        // Navbar Hide on Scroll Down
+        let lastScrollTop = 0;
+        const navbar = document.getElementById("navbar");
+
+        window.addEventListener("scroll", () => {
+          const scrollTop =
+            window.scrollY || document.documentElement.scrollTop;
+
+          if (scrollTop > lastScrollTop && scrollTop > 100) {
+            navbar.classList.add("hidden-navbar");
+          } else {
+            navbar.classList.remove("hidden-navbar");
+          }
+          lastScrollTop = scrollTop;
+        });
+
+        // Active nav link on scroll
+        const navLinks = document.querySelectorAll(".nav-link");
+        const sections = [
+          "inicio",
+          "funcionalidades",
+          "ventajas",
+          "flujo",
+          "faq",
+        ];
+
+        window.addEventListener("scroll", () => {
+          let current = "";
+          sections.forEach((section) => {
+            const sectionEl = document.getElementById(section);
+            if (sectionEl) {
+              const sectionTop = sectionEl.offsetTop;
+              if (scrollTop >= sectionTop - 100) {
+                current = section;
+              }
+            }
+          });
+
+          navLinks.forEach((link) => {
+            link.classList.remove("active");
+            if (link.getAttribute("href").slice(1) === current) {
+              link.classList.add("active");
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
